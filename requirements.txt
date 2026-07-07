@@ -1,0 +1,13 @@
+pandas
+numpy
+pybaseball
+requests
+beautifulsoup4
+lxml
+scikit-learn
+xgboost
+matplotlib
+seaborn
+jupyter
+ipykernel
+python-dotenv

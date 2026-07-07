@@ -1,0 +1,26 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Secrets
+.env
+
+# OS
+.DS_Store
+
+# Data caches (re-downloadable, no need to version-control large scraped/raw data)
+data/raw/
+*.csv.cache
+
+# AI usage log sidecar state (machine-only, regenerates automatically)
+docs/.ai-usage-log-state.json
+
+# per-turn session-logging hook state (ephemeral, machine-local — see
+# .claude/hooks/user_prompt_submit.py / stop.py)
+.claude/hooks/.turn-log-state.json
+.claude/hooks/.session-log-map.json
+
+# Reference material for local use only (e.g. reference books/PDFs) - never committed
+docs/references/
