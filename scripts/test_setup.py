@@ -13,7 +13,7 @@ print(lookup_result)
 judge_id = lookup_result.loc[0, "key_mlbam"]
 
 # Pull his real Statcast pitch-by-pitch data for one week of the 2023 season.
-data = statcast_batter("2023-09-08", "2023-09-14", judge_id)
+data = statcast_batter("2023-09-15", "2023-09-21", judge_id)
 
 print(f"\nFetched {len(data)} rows of pitch-level data for Aaron Judge.")
 print("\nFirst few rows:")
