@@ -144,7 +144,7 @@ def main():
 
     def flush():
         if prompt_text is not None:
-            turns.append((prompt_time, prompt_text, "\n".join(p for p in response_parts if p).strip()))
+            turns.append((prompt_time, prompt_text, "\n\n".join(p for p in response_parts if p).strip()))
 
     for line in new_lines:
         line = line.strip()
