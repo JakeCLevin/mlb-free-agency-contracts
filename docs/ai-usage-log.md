@@ -6,4 +6,4 @@ One line per **calendar day**, summarizing every session active that day — gen
 
 | Date | Summary |
 |---|---|
-| 2026-XX-XX | EXAMPLE — Set up project structure, installed pybaseball/scikit-learn, pulled 2015–2025 free agent performance stats, built first draft regression model for AAV prediction (commits: a1b2c3d, e4f5g6h). *(Delete this row once real sessions start — it's only here to show the format.)* |
+| 2026-07-07 | Two sessions, no code changes. First session: explained VS Code Explorer file-status color-coding (yellow = modified tracked file, green = untracked new file). Second session: debugged and fixed the session-logging hook chain itself — traced a bug where the Stop hook's fallback logic picked the alphabetically-last file in prompt-logs/ (the EXAMPLE template) instead of the true current session file, due to the session not yet being registered in .session-log-map.json; fixed by registering the session id and correcting tracked file/size state. No commits. |

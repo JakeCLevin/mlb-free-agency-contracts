@@ -6,4 +6,4 @@ Ask Claude to log something explicitly at any point and it will, even if it does
 
 | Date | Time | Issue/Question | Decision |
 |---|---|---|---|
-| 2026-XX-XX | 00:00 | EXAMPLE — Which source should performance stats come from? | EXAMPLE — `pybaseball` (wraps Baseball Reference / FanGraphs / Statcast) for performance stats; contract length and AAV pulled separately via scraping, since pybaseball doesn't track contracts at all. *(Delete this row once real decisions start — it's only here to show the format.)* |
+| 2026-07-08 | 12:1x | Does the project environment actually work end-to-end (Python, venv, installed packages, live data access)? | Ran `scripts/test_setup.py`, which looks up Aaron Judge's player ID via `pybaseball.playerid_lookup` and pulls a week of his real Statcast pitch data via `pybaseball.statcast_batter`. Both succeeded (108 rows returned), confirming the venv and all installed packages (`pandas`, `pybaseball`, etc.) work together and that pybaseball can reach live Baseball Savant data. This is the pattern we'll build future data-pulling scripts on. |

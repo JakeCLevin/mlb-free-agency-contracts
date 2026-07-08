@@ -96,7 +96,7 @@ This project keeps three log files, so there's a record of what was tried, what 
 
 1. **`docs/decision-log.md`** — A log of major decisions, things like libraries used, models used, data sources used, etc. This should be logged automatically by claude code whenever a major decision is made.
 
-2. **`prompt-logs/YYYY-MM-DD-HH-MM.md`** — one file per session (named by when the session started), every prompt and response appended as it happens, each stamped with its own time. This is the full raw record.
+2. **`prompt-logs/YYYY-MM-DD-HH-MM.md`** — one file per session (named by when the session started). This next step is extremely important and must be followed: every prompt and response must be appended as it happens, each stamped with its own time. There can be no summaries of any prompts or responses, it must be a full transcript of each individual prompt and response. This is the full raw record. To reiterate, this must be a direct copy of our conversation, summaries or anything that isn't a direct copy of our conversation is prohibited.
 
    **Commit references, not code, go in this log.** Whenever a git commit is made during a session, immediately append one line to that turn's entry in the current prompt-log file:
    ```
