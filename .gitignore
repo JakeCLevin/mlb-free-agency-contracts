@@ -17,10 +17,9 @@ data/raw/
 # AI usage log sidecar state (machine-only, regenerates automatically)
 docs/.ai-usage-log-state.json
 
-# per-turn session-logging hook state (ephemeral, machine-local — see
-# .claude/hooks/user_prompt_submit.py / stop.py)
-.claude/hooks/.turn-log-state.json
-.claude/hooks/.session-log-map.json
+# commit-triggered transcript-logging hook state (ephemeral, machine-local —
+# see .claude/hooks/log_commit_transcript.py)
+.claude/hooks/.transcript-log-state.json
 
 # Reference material for local use only (e.g. reference books/PDFs) - never committed
 docs/references/

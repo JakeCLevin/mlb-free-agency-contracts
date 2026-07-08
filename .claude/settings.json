@@ -11,24 +11,14 @@
         ]
       }
     ],
-    "UserPromptSubmit": [
+    "PostToolUse": [
       {
+        "matcher": "Bash",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 .claude/hooks/user_prompt_submit.py",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 .claude/hooks/stop.py",
-            "timeout": 10
+            "command": "python3 .claude/hooks/log_commit_transcript.py",
+            "timeout": 15
           }
         ]
       }
