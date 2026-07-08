@@ -103,7 +103,10 @@ def main():
         return
 
     tool_response = data.get("tool_response")
-    output_text = tool_response.get("text", "") if isinstance(tool_response, dict) else str(tool_response or "")
+    if isinstance(tool_response, dict):
+        output_text = tool_response.get("stdout", "") + tool_response.get("stderr", "")
+    else:
+        output_text = str(tool_response or "")
     if not COMMIT_SUCCESS_LINE.search(output_text):
         return  # this Bash call wasn't a successful git commit
 
