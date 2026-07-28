@@ -18,20 +18,22 @@ contract, combining player identity with two blocks of stats --
 Only position players are included -- pitchers (Position == "P" in
 contracts.csv) are left out of this file entirely.
 
-Defensive value (the "OAA" column in the output) comes from different
-sources depending on position, since a single fielding metric doesn't
-fairly describe every position:
-- DH: no fielding at all, so this is hardcoded to 0 for now (a
-  placeholder Jake asked for -- worth revisiting later if DH contract
-  predictions turn out inaccurate).
-- Catchers: Fielding Run Value (FRV) instead of Outs Above Average (OAA)
-  -- OAA is a range-based fielding metric that doesn't capture catcher
-  defense (framing, blocking) the way FRV does for catchers specifically.
-- Everyone else: Outs Above Average (OAA), from a fuller Baseball Savant
-  export than we originally had -- the first OAA data we pulled was
-  missing for the majority of hitter-seasons (Statcast only reports it
-  above a minimum-innings threshold, and that first export apparently
-  used a stricter cutoff than this newer one).
+Defensive value (as of 2026-07-28) comes from a single combined DRS/FRV
+export (Data Collection/2019-2025 DRS and FRV.csv), with both stats
+included as separate year-prior/3yr-average columns for every position,
+catchers included.
+
+Important wrinkle handled here: the DRS/FRV export has one row PER
+POSITION a player logged that season (a player who played both 2B and SS
+gets two rows), the same shape as the earlier Player-Position export --
+but unlike that one, this file's row order does NOT reliably put the
+primary position first. Checking it against the already-verified
+Position column in contracts.csv showed roughly a third of multi-row
+player-seasons had a different (usually just alphabetically-earlier,
+e.g. "1B") position listed first. So instead of trusting row order, each
+lookup here is matched on (player, season, Pos == the contract's already
+-established Position) -- using the Position we already know is correct
+rather than re-deriving it from this file.
 
 Data sources combined:
 - Data Collection/contracts.csv -- which contracts exist, plus each
@@ -41,34 +43,27 @@ Data sources combined:
 - Data Collection/Hitters 2019-2025.csv (Baseball Savant, one combined
   file covering all seasons) -- K%, BB%, xwOBA, xwOBAcon, Barrel%, Out
   of Zone Swing%, In Zone Contact%, Whiff%, GB%.
-- Data Collection/outs_above_average 2019-2025.csv (Baseball Savant) --
-  OAA, for every position except DH and C.
-- Data Collection/Catcher FRV <year>.csv / Cacther FRV <year>.csv
-  (FanGraphs, one file per season -- two of the seven were saved with a
-  typo in the filename, "Cacther" instead of "Catcher") -- FRV, for
-  catchers only.
+- Data Collection/2019-2025 DRS and FRV.csv (FanGraphs) -- DRS, FRV.
 """
 
 import pandas as pd
 
 CONTRACTS_PATH = "Data Collection/contracts.csv"
 SAVANT_HITTERS_PATH = "Data Collection/Hitters 2019-2025.csv"
-OAA_PATH = "Data Collection/outs_above_average 2019-2025.csv"
-# Baseball Savant's exports cover every season in one file, but FanGraphs
+DRS_FRV_PATH = "Data Collection/2019-2025 DRS and FRV.csv"
+# Baseball Savant's export covers every season in one file, but FanGraphs
 # gave us one file per season instead -- this range is the list of
-# per-year FanGraphs files (both hitting stats and Catcher FRV) we need
-# to open and stack together below.
+# per-year FanGraphs files we need to open and stack together below.
 YEARS = range(2019, 2026)
 OUTPUT_PATH = "Data Collection/hitting.csv"
 
-# Every stat that gets a raw, single-season "year prior" value. OAA is
-# deliberately NOT in this list -- it's handled separately below, since
-# where its value comes from depends on the player's position. This is
-# otherwise the full list Jake asked for, including PA (plate
-# appearances, renamed from his "late appearances," which was almost
-# certainly an autocorrect typo) and the three stats (Out of Zone
-# Swing%, In Zone Contact%, GB%) that only ever show up here, never in
-# the 3-year block.
+# Every stat that gets a raw, single-season "year prior" value. DRS and
+# FRV are deliberately NOT in this list -- they're handled separately
+# below, since DRS is excluded entirely for catchers. This is otherwise
+# the full list Jake asked for, including PA (plate appearances, renamed
+# from his "late appearances," which was almost certainly an autocorrect
+# typo) and the three stats (Out of Zone Swing%, In Zone Contact%, GB%)
+# that only ever show up here, never in the 3-year block.
 PRIOR_YEAR_STATS = [
     "PA", "K%", "BB%", "xwOBA", "xwOBAcon", "Barrel%",
     "Out of Zone Swing%", "In Zone Contact%", "Whiff%", "GB%",
@@ -78,10 +73,9 @@ PRIOR_YEAR_STATS = [
 # The subset of stats above that ALSO gets a PA-weighted 3-year average.
 # Out of Zone Swing%, In Zone Contact%, and GB% are deliberately left out
 # of this second list -- Jake only asked for those three as single-season
-# "year prior" values, not averaged over 3 years. OAA is added back in
-# separately (see build_defense_lookups / the main loop) rather than
-# living in this list, for the same position-dependent-source reason as
-# above.
+# "year prior" values, not averaged over 3 years. DRS/FRV are added back
+# in separately (see get_defense_values / the main loop) for the same
+# catcher-exception reason as above.
 THREE_YEAR_STATS = [
     "K%", "BB%", "xwOBA", "xwOBAcon", "Barrel%", "Whiff%",
     "wRC+", "HR/FB%", "BsR",
@@ -93,8 +87,9 @@ def load_season_stats():
     table with one row per player per season, keyed by MLBAM player ID
     (the same ID already stored as "Baseball Savant ID" in contracts.csv,
     so later steps can look a player up with a plain numeric match
-    instead of matching on name spelling). Everything except OAA lives
-    here -- OAA is handled separately by load_defense_lookups() below.
+    instead of matching on name spelling). DRS/FRV live in a separate
+    table (see load_defense_stats), since they need position-aware
+    matching that the rest of these stats don't.
     """
     # skiprows=1 skips the "stats" title line Baseball Savant puts above
     # its real header row in every export -- without this, pandas would
@@ -121,8 +116,7 @@ def load_season_stats():
     })
     # Keep only the columns we actually need -- Savant's export also
     # includes the player's name spelled two different ways, and its own
-    # (sparse) OAA column, which we don't need here since we're replacing
-    # it with the fuller OAA source loaded separately below.
+    # OAA column, which this file no longer uses at all.
     savant = savant[[
         "mlbam_id", "season", "K%", "BB%", "xwOBA", "xwOBAcon", "Barrel%",
         "Out of Zone Swing%", "In Zone Contact%", "Whiff%", "GB%",
@@ -152,37 +146,15 @@ def load_season_stats():
     return pd.merge(savant, fangraphs, on=["mlbam_id", "season"], how="outer")
 
 
-def load_defense_lookups():
-    """Loads the two position-dependent defensive-value sources, each
-    returned as a table of (mlbam_id, season, OAA) -- both use the same
-    "OAA" column name even though the FRV table's numbers are really
-    Fielding Run Value, since both fill the same conceptual slot in the
-    output and the caller picks whichever one applies per contract.
+def load_defense_stats():
+    """Loads the combined DRS/FRV export as-is (one row per position
+    played per player-season). Position-aware matching (picking the row
+    for whichever position each contract actually needs) happens later in
+    get_defense_values() -- this function just does the column renaming.
     """
-    oaa = pd.read_csv(OAA_PATH)
-    oaa = oaa.rename(columns={"player_id": "mlbam_id", "year": "season", "outs_above_average": "OAA"})
-    oaa = oaa[["mlbam_id", "season", "OAA"]]
-
-    # Catcher FRV is one file per season. Two of the seven (2020 and
-    # 2023) were saved with "Cacther" misspelled instead of "Catcher" --
-    # both spellings are checked here rather than assuming one is right.
-    frv_parts = []
-    for year in YEARS:
-        season_df = None
-        for filename in (f"Data Collection/Catcher FRV {year}.csv", f"Data Collection/Cacther FRV {year}.csv"):
-            try:
-                season_df = pd.read_csv(filename)
-                break
-            except FileNotFoundError:
-                continue
-        if season_df is None:
-            raise FileNotFoundError(f"No Catcher FRV file found for {year} (checked both spellings)")
-        season_df = season_df.rename(columns={"MLBAMID": "mlbam_id", "FRV": "OAA"})
-        season_df["season"] = year
-        frv_parts.append(season_df[["mlbam_id", "season", "OAA"]])
-    frv = pd.concat(frv_parts, ignore_index=True)
-
-    return oaa, frv
+    defense = pd.read_csv(DRS_FRV_PATH)
+    defense = defense.rename(columns={"MLBAMID": "mlbam_id", "Season": "season"})
+    return defense[["mlbam_id", "season", "Pos", "DRS", "FRV"]]
 
 
 def weighted_average(seasons_df, stat_columns, weight_column):
@@ -201,16 +173,15 @@ def weighted_average(seasons_df, stat_columns, weight_column):
     counting just as much as a full 162-game season would.
 
     Each stat column is handled independently rather than sharing one
-    overall weight total. This matters because some stats (defensive
-    value especially) are blank for some player-seasons, so a player's
-    window can easily have real PA data for all 3 seasons but a real
-    defensive value for only 1 or 2 of them. Dividing by the full 3-year
-    PA total regardless of which years actually have that stat would
-    understate the average, and pandas' Series.sum() silently returns 0
-    (not NaN) when every value being summed is NaN -- without handling
-    this per column, a stat that's blank for all 3 seasons would come out
-    looking like a real, fabricated "0" instead of correctly coming out
-    blank.
+    overall weight total. This matters because a stat can be blank for
+    some player-seasons even when PA is known for all 3 -- dividing by
+    the full 3-year PA total regardless of which years actually have that
+    stat would understate the average, and pandas' Series.sum() silently
+    returns 0 (not NaN) when every value being summed is NaN -- without
+    handling this per column, a stat that's blank for all 3 seasons would
+    come out looking like a real, fabricated "0" instead of correctly
+    coming out blank. (This is exactly the bug that was caught and fixed
+    here when OAA was still part of this file.)
     """
     if seasons_df.empty:
         # No seasons at all found in the window -- there's nothing to
@@ -244,37 +215,36 @@ def weighted_average(seasons_df, stat_columns, weight_column):
     return results
 
 
-def get_defense_values(position, mlbam_id, prior_year, window_years, player_seasons, oaa_lookup, frv_lookup):
-    """Returns the (year-prior, 3yr-average) defensive value pair for one
-    contract, choosing the right source based on position:
-    - DH: hardcoded 0 for both -- a deliberate placeholder, not a missing
-      value, so it's never flagged as a data gap.
-    - Catcher: Fielding Run Value (FRV), since a range-based metric like
-      OAA doesn't capture catcher defense.
-    - Everyone else: Outs Above Average (OAA).
+def get_defense_values(position, mlbam_id, prior_year, window_years, player_seasons, defense_stats):
+    """Returns the (year-prior, 3yr-average) values for both DRS and FRV
+    for one contract, for every position including catchers.
+
+    Each lookup is matched on (mlbam_id, season, Pos == position) rather
+    than just (mlbam_id, season), because the DRS/FRV export lists one
+    row per position a player played that season and its row order
+    doesn't reliably put the primary position first (see the module
+    docstring) -- matching on the position we already know is correct
+    avoids silently picking the wrong row.
     """
-    if position == "DH":
-        return 0, 0
+    player_defense = defense_stats[defense_stats["mlbam_id"] == mlbam_id]
+    player_defense_at_position = player_defense[player_defense["Pos"] == position]
 
-    defense_source = frv_lookup if position == "C" else oaa_lookup
-    player_defense = defense_source[defense_source["mlbam_id"] == mlbam_id]
+    prior_row = player_defense_at_position[player_defense_at_position["season"] == prior_year]
+    prior_drs = prior_row.iloc[0]["DRS"] if not prior_row.empty else None
+    prior_frv = prior_row.iloc[0]["FRV"] if not prior_row.empty else None
 
-    prior_row = player_defense[player_defense["season"] == prior_year]
-    prior_value = prior_row.iloc[0]["OAA"] if not prior_row.empty else None
-
+    window_rows = player_defense_at_position[player_defense_at_position["season"].isin(window_years)]
     # Bring in PA (from the same per-season table used for every other
-    # stat) so the 3-year defensive value can be weighted the same way as
-    # everything else, rather than needing a separate weighting scheme.
-    window_defense = player_defense[player_defense["season"].isin(window_years)]
-    window_defense = window_defense.merge(player_seasons[["season", "PA"]], on="season", how="left")
-    three_yr_value = weighted_average(window_defense, ["OAA"], "PA")["OAA"]
+    # stat) so DRS/FRV can be weighted the same way as everything else.
+    window_rows = window_rows.merge(player_seasons[["season", "PA"]], on="season", how="left")
+    three_yr = weighted_average(window_rows, ["DRS", "FRV"], "PA")
 
-    return prior_value, three_yr_value
+    return prior_drs, prior_frv, three_yr["DRS"], three_yr["FRV"]
 
 
 def main():
     season_stats = load_season_stats()
-    oaa_lookup, frv_lookup = load_defense_lookups()
+    defense_stats = load_defense_stats()
 
     # Position players only -- pitchers all have Position == "P" in
     # contracts.csv (that column was filled in a few steps ago), so
@@ -346,17 +316,17 @@ def main():
         # calculation anyway.
         three_yr_pa_total = {"PA (3yr Total)": window_rows["PA"].sum() if not window_rows.empty else None}
 
-        # -- Defensive value (OAA/FRV/DH-placeholder), handled separately
-        # since its source depends on position --
-        prior_defense, three_yr_defense = get_defense_values(
-            position, mlbam_id, prior_year, window_years, player_seasons, oaa_lookup, frv_lookup
+        # -- Defensive value (DRS/FRV, position-matched) --
+        prior_drs, prior_frv, three_yr_drs, three_yr_frv = get_defense_values(
+            position, mlbam_id, prior_year, window_years, player_seasons, defense_stats
         )
-        prior_values["OAA (Year Prior)"] = prior_defense
-        three_yr_values["OAA (3yr Avg)"] = three_yr_defense
+        prior_values["DRS (Year Prior)"] = prior_drs
+        prior_values["FRV (Year Prior)"] = prior_frv
+        three_yr_values["DRS (3yr Avg)"] = three_yr_drs
+        three_yr_values["FRV (3yr Avg)"] = three_yr_frv
 
-        # Now that the defensive value has been folded in, check for any
-        # remaining blanks in the year-prior block -- DH's hardcoded 0
-        # never triggers this, since it's a deliberate value, not a gap.
+        # Now that DRS/FRV have been folded in, check for any remaining
+        # blanks in the year-prior block.
         if any(pd.isna(v) for v in prior_values.values()):
             partial_prior_year.append((contract["Player"], years_signed))
 
