@@ -1,0 +1,23 @@
+cluster_id,cluster_members,kept_feature,reason
+1,"['GB% (Year Prior)', 'GB% (3yr Avg)']",GB% (Year Prior),"kept over ['GB% (3yr Avg)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.073"
+2,['xwOBAcon (3yr Avg)'],xwOBAcon (3yr Avg),only member of its cluster
+3,['Barrel% (3yr Avg)'],Barrel% (3yr Avg),only member of its cluster
+4,['xwOBAcon (Year Prior)'],xwOBAcon (Year Prior),only member of its cluster
+5,['Barrel% (Year Prior)'],Barrel% (Year Prior),only member of its cluster
+6,"['Whiff% (Year Prior)', 'Whiff% (3yr Avg)']",Whiff% (Year Prior),"kept over ['Whiff% (3yr Avg)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.206"
+7,['CSW% (Year Prior)'],CSW% (Year Prior),only member of its cluster
+8,['CSW% (3yr Avg)'],CSW% (3yr Avg),only member of its cluster
+9,"['xFIP (3yr Avg)', 'SIERA (3yr Avg)']",xFIP (3yr Avg),"kept over ['SIERA (3yr Avg)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.374"
+10,['K%-BB% (3yr Avg)'],K%-BB% (3yr Avg),only member of its cluster
+11,['xwOBA (3yr Avg)'],xwOBA (3yr Avg),only member of its cluster
+12,"['K%-BB% (Year Prior)', 'xFIP (Year Prior)', 'SIERA (Year Prior)']",xFIP (Year Prior),"kept over ['K%-BB% (Year Prior)', 'SIERA (Year Prior)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.320"
+13,['xwOBA (Year Prior)'],xwOBA (Year Prior),only member of its cluster
+14,['Fastest Pitch Velocity (Year Prior)'],Fastest Pitch Velocity (Year Prior),only member of its cluster
+15,['Stuff+ (Year Prior)'],Stuff+ (Year Prior),only member of its cluster
+16,['Out of Zone Swing% (Year Prior)'],Out of Zone Swing% (Year Prior),only member of its cluster
+17,['Out of Zone Swing% (3yr Avg)'],Out of Zone Swing% (3yr Avg),only member of its cluster
+18,['First Strike% (Year Prior)'],First Strike% (Year Prior),only member of its cluster
+19,['First Strike% (3yr Avg)'],First Strike% (3yr Avg),only member of its cluster
+20,['Location+ (Year Prior)'],Location+ (Year Prior),only member of its cluster
+21,['Age 7/1'],Age 7/1,only member of its cluster
+22,['Arm Angle (Year Prior)'],Arm Angle (Year Prior),only member of its cluster

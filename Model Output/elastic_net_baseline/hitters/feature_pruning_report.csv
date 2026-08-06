@@ -1,0 +1,18 @@
+cluster_id,cluster_members,kept_feature,reason
+1,"['Out of Zone Swing% (Year Prior)', 'Out of Zone Swing% (3yr Avg)']",Out of Zone Swing% (3yr Avg),"kept over ['Out of Zone Swing% (Year Prior)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.090"
+2,"['BB% (Year Prior)', 'BB% (3yr Avg)']",BB% (Year Prior),"kept over ['BB% (3yr Avg)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.262"
+3,"['GB% (Year Prior)', 'GB% (3yr Avg)']",GB% (Year Prior),"kept over ['GB% (3yr Avg)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.014"
+4,"['K% (Year Prior)', 'K% (3yr Avg)']",K% (Year Prior),"kept over ['K% (3yr Avg)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.103"
+5,"['In Zone Contact% (Year Prior)', 'In Zone Contact% (3yr Avg)', 'Whiff% (Year Prior)', 'Whiff% (3yr Avg)']",Whiff% (3yr Avg),"kept over ['In Zone Contact% (Year Prior)', 'In Zone Contact% (3yr Avg)', 'Whiff% (Year Prior)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.028"
+6,"['xwOBA (3yr Avg)', 'wRC+ (3yr Avg)']",wRC+ (3yr Avg),"kept over ['xwOBA (3yr Avg)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.516"
+7,"['xwOBA (Year Prior)', 'wRC+ (Year Prior)']",xwOBA (Year Prior),"kept over ['wRC+ (Year Prior)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.527"
+8,"['xwOBAcon (Year Prior)', 'Barrel% (Year Prior)']",xwOBAcon (Year Prior),"kept over ['Barrel% (Year Prior)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.415"
+9,"['xwOBAcon (3yr Avg)', 'Barrel% (3yr Avg)', 'HR/FB% (3yr Avg)']",xwOBAcon (3yr Avg),"kept over ['Barrel% (3yr Avg)', 'HR/FB% (3yr Avg)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.349"
+10,['HR/FB% (Year Prior)'],HR/FB% (Year Prior),only member of its cluster
+11,['DRS (3yr Avg)'],DRS (3yr Avg),only member of its cluster
+12,['FRV (3yr Avg)'],FRV (3yr Avg),only member of its cluster
+13,['FRV (Year Prior)'],FRV (Year Prior),only member of its cluster
+14,['DRS (Year Prior)'],DRS (Year Prior),only member of its cluster
+15,['BsR (Year Prior)'],BsR (Year Prior),only member of its cluster
+16,['BsR (3yr Avg)'],BsR (3yr Avg),only member of its cluster
+17,['Age 7/1'],Age 7/1,only member of its cluster
