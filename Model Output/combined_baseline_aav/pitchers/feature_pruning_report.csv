@@ -1,0 +1,23 @@
+cluster_id,cluster_members,kept_feature,reason
+1,"['Age 7/1', 'Age Squared', 'Age x Fastest Pitch Velocity']",Age 7/1,"kept over ['Age Squared', 'Age x Fastest Pitch Velocity'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.258"
+2,"['fWAR (Year Prior)', 'Peak WAR (Last 3 Years)', 'fWAR (Weighted 3yr)', 'Age x fWAR', 'Position_SP x fWAR']",fWAR (Weighted 3yr),"kept over ['fWAR (Year Prior)', 'Peak WAR (Last 3 Years)', 'Age x fWAR', 'Position_SP x fWAR'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.569"
+3,"['IP (Year Prior)', 'IP (Weighted 3yr)']",IP (Weighted 3yr),"kept over ['IP (Year Prior)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.344"
+4,"['Age x Position_RP', 'Age x Position_SP']",Age x Position_RP,"kept over ['Age x Position_SP'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.273"
+5,['Position_RP x fWAR'],Position_RP x fWAR,only member of its cluster
+6,['Change in IP'],Change in IP,only member of its cluster
+7,"['Whiff% (Year Prior)', 'Whiff% (3yr Avg)']",Whiff% (Year Prior),"kept over ['Whiff% (3yr Avg)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.214"
+8,"['CSW% (Year Prior)', 'CSW% (3yr Avg)']",CSW% (3yr Avg),"kept over ['CSW% (Year Prior)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.185"
+9,"['xwOBA (3yr Avg)', 'K%-BB% (3yr Avg)', 'xFIP (3yr Avg)', 'SIERA (3yr Avg)']",xFIP (3yr Avg),"kept over ['xwOBA (3yr Avg)', 'K%-BB% (3yr Avg)', 'SIERA (3yr Avg)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.384"
+10,"['K%-BB% (Year Prior)', 'xFIP (Year Prior)', 'SIERA (Year Prior)', 'xFIP (Weighted 3yr)', 'Age x xFIP']",Age x xFIP,"kept over ['K%-BB% (Year Prior)', 'xFIP (Year Prior)', 'SIERA (Year Prior)', 'xFIP (Weighted 3yr)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.395"
+11,['K%-BB% (Weighted 3yr)'],K%-BB% (Weighted 3yr),only member of its cluster
+12,['xwOBA (Year Prior)'],xwOBA (Year Prior),only member of its cluster
+13,['Fastest Pitch Velocity (Year Prior)'],Fastest Pitch Velocity (Year Prior),only member of its cluster
+14,['Stuff+ (Year Prior)'],Stuff+ (Year Prior),only member of its cluster
+15,"['Out of Zone Swing% (Year Prior)', 'Out of Zone Swing% (3yr Avg)']",Out of Zone Swing% (Year Prior),"kept over ['Out of Zone Swing% (3yr Avg)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.154"
+16,"['First Strike% (Year Prior)', 'First Strike% (3yr Avg)']",First Strike% (Year Prior),"kept over ['First Strike% (3yr Avg)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.064"
+17,['Location+ (Year Prior)'],Location+ (Year Prior),only member of its cluster
+18,"['GB% (Year Prior)', 'GB% (3yr Avg)']",GB% (Year Prior),"kept over ['GB% (3yr Avg)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.074"
+19,"['xwOBAcon (3yr Avg)', 'Barrel% (3yr Avg)']",Barrel% (3yr Avg),"kept over ['xwOBAcon (3yr Avg)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.051"
+20,['xwOBAcon (Year Prior)'],xwOBAcon (Year Prior),only member of its cluster
+21,['Barrel% (Year Prior)'],Barrel% (Year Prior),only member of its cluster
+22,['Arm Angle (Year Prior)'],Arm Angle (Year Prior),only member of its cluster

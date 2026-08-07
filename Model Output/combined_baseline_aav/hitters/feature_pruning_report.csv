@@ -1,0 +1,37 @@
+cluster_id,cluster_members,kept_feature,reason
+1,['Age x Position_DH'],Age x Position_DH,only member of its cluster
+2,['Position_DH x fWAR'],Position_DH x fWAR,only member of its cluster
+3,['Age x Position_C'],Age x Position_C,only member of its cluster
+4,['Position_C x fWAR'],Position_C x fWAR,only member of its cluster
+5,"['Age x Position_CF', 'Position_CF x fWAR']",Position_CF x fWAR,"kept over ['Age x Position_CF'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.305"
+6,"['Age 7/1', 'Age Squared']",Age 7/1,"kept over ['Age Squared'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.408"
+7,"['BsR (Year Prior)', 'BsR (3yr Avg)']",BsR (Year Prior),"kept over ['BsR (3yr Avg)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.192"
+8,"['Age x Position_SS', 'Position_SS x fWAR']",Position_SS x fWAR,"kept over ['Age x Position_SS'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.484"
+9,"['Age x Position_RF', 'Position_RF x fWAR']",Age x Position_RF,"kept over ['Position_RF x fWAR'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.058"
+10,"['Age x Position_2B', 'Position_2B x fWAR']",Age x Position_2B,"kept over ['Position_2B x fWAR'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.091"
+11,"['BB% (Year Prior)', 'BB% (3yr Avg)', 'Out of Zone Swing% (Year Prior)', 'Out of Zone Swing% (3yr Avg)']",BB% (Year Prior),"kept over ['BB% (3yr Avg)', 'Out of Zone Swing% (Year Prior)', 'Out of Zone Swing% (3yr Avg)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.263"
+12,"['GB% (Year Prior)', 'GB% (3yr Avg)']",GB% (Year Prior),"kept over ['GB% (3yr Avg)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.014"
+13,"['K% (Year Prior)', 'K% (3yr Avg)', 'In Zone Contact% (Year Prior)', 'In Zone Contact% (3yr Avg)', 'Whiff% (Year Prior)', 'Whiff% (3yr Avg)']",K% (Year Prior),"kept over ['K% (3yr Avg)', 'In Zone Contact% (Year Prior)', 'In Zone Contact% (3yr Avg)', 'Whiff% (Year Prior)', 'Whiff% (3yr Avg)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.103"
+14,"['xwOBA (3yr Avg)', 'wRC+ (3yr Avg)', 'wRC+ (Weighted 3yr)']",wRC+ (Weighted 3yr),"kept over ['xwOBA (3yr Avg)', 'wRC+ (3yr Avg)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.530"
+15,"['xwOBA (Year Prior)', 'wRC+ (Year Prior)', 'Age x wRC+']",xwOBA (Year Prior),"kept over ['wRC+ (Year Prior)', 'Age x wRC+'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.529"
+16,"['xwOBAcon (Year Prior)', 'xwOBAcon (3yr Avg)', 'Barrel% (Year Prior)', 'Barrel% (3yr Avg)', 'HR/FB% (3yr Avg)']",xwOBAcon (Year Prior),"kept over ['xwOBAcon (3yr Avg)', 'Barrel% (Year Prior)', 'Barrel% (3yr Avg)', 'HR/FB% (3yr Avg)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.416"
+17,['HR/FB% (Year Prior)'],HR/FB% (Year Prior),only member of its cluster
+18,"['PA (Year Prior)', 'PA (Weighted 3yr)']",PA (Year Prior),"kept over ['PA (Weighted 3yr)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.424"
+19,"['fWAR (Year Prior)', 'fWAR (Weighted 3yr)', 'Age x fWAR']",fWAR (Weighted 3yr),"kept over ['fWAR (Year Prior)', 'Age x fWAR'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.798"
+20,['Peak WAR (Last 3 Years)'],Peak WAR (Last 3 Years),only member of its cluster
+21,['Change in PA'],Change in PA,only member of its cluster
+22,"['DRS (Year Prior)', 'DRS (Weighted 3yr)']",DRS (Weighted 3yr),"kept over ['DRS (Year Prior)'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.059"
+23,['DRS (3yr Avg)'],DRS (3yr Avg),only member of its cluster
+24,['FRV (Year Prior)'],FRV (Year Prior),only member of its cluster
+25,['FRV (3yr Avg)'],FRV (3yr Avg),only member of its cluster
+26,['Position_C x DRS'],Position_C x DRS,only member of its cluster
+27,['Position_SS x DRS'],Position_SS x DRS,only member of its cluster
+28,['Position_CF x DRS'],Position_CF x DRS,only member of its cluster
+29,['Position_2B x DRS'],Position_2B x DRS,only member of its cluster
+30,['Position_RF x DRS'],Position_RF x DRS,only member of its cluster
+31,"['Age x Position_3B', 'Position_3B x fWAR']",Age x Position_3B,"kept over ['Position_3B x fWAR'] -- tiebreak score (avg |corr w/ Length|, |corr w/ Value|) = 0.094"
+32,['Position_3B x DRS'],Position_3B x DRS,only member of its cluster
+33,['Age x Position_LF'],Age x Position_LF,only member of its cluster
+34,['Position_LF x fWAR'],Position_LF x fWAR,only member of its cluster
+35,['Position_LF x DRS'],Position_LF x DRS,only member of its cluster
+36,['Position_DH x DRS'],Position_DH x DRS,only member of its cluster
