@@ -1,7 +1,12 @@
-"""Driver script for the "combined" model -- Jake's 3 requested changes
-on top of the two existing Elastic Net baselines (see
-scripts/combined_model_lib.py's module docstring for the full reasoning
-behind each one):
+"""Driver script for this project's FINAL linear model (as of 2026-08-07,
+per docs/decision-log.md -- no further linear-model iteration is
+planned; the next model is XGBoost). This started out as the "combined"
+model -- originally the third of three Elastic Net baselines tried --
+and was renamed once it was confirmed as the best-performing of the
+three and formally adopted. It was built from Jake's 3 requested changes
+on top of the two earlier (now superseded) Elastic Net baselines (see
+scripts/final_linear_model_lib.py's module docstring for the full
+reasoning behind each one):
 
 1. Merge the original baseline's correlation-prunable features with the
    engineered-features baseline's new columns (fWAR, weighted-3yr stats,
@@ -17,11 +22,16 @@ behind each one):
    the raw-vs-log(Value) comparison, still fed Stage 1's predicted
    Length as an extra feature exactly as before.
 
-Neither existing baseline's files were modified to build this -- this is
+Neither earlier baseline's files were modified to build this -- this was
 a third, separate script, same "keep them separate" convention as the
-engineered-features baseline.
+engineered-features baseline. A later AAV-based variant
+(build_combined_baseline_aav.py) was also tried and NOT adopted -- see
+the decision log for why -- and is kept only as a reference script.
 
-Output: Model Output/combined_baseline/{hitters,pitchers}/
+Final 2026 holdout results: hitters Length R2=0.550/Value R2=0.754,
+pitchers Length R2=0.517/Value R2=0.771.
+
+Output: Model Output/final_linear_model/{hitters,pitchers}/
 """
 
 import os
@@ -31,7 +41,7 @@ import pandas as pd
 from sklearn.linear_model import ElasticNet
 from sklearn.preprocessing import StandardScaler
 
-import combined_model_lib as combo
+import final_linear_model_lib as combo
 import elastic_net_lib as lib
 
 STAGE1_ALPHA_GRID = np.logspace(-3, 1, 15)
@@ -39,7 +49,7 @@ STAGE1_L1_RATIO_GRID = [0.1, 0.3, 0.5, 0.7, 0.9, 0.95, 0.99, 1.0]
 STAGE2_ALPHA_GRID = np.logspace(-3, 1, 20)
 L1_RATIO_GRID = [0.1, 0.3, 0.5, 0.7, 0.9, 0.95, 0.99, 1.0]
 COEFFICIENT_KEEP_THRESHOLD = 1e-6
-OUTPUT_ROOT = "Model Output/combined_baseline"
+OUTPUT_ROOT = "Model Output/final_linear_model"
 
 
 def run_group(group):
@@ -55,7 +65,7 @@ def run_group(group):
 
     # ---------------------------------------------------------------
     # 1. Data assembly -- the combined candidate pool (original +
-    #    engineered features), per combined_model_lib.py.
+    #    engineered features), per final_linear_model_lib.py.
     # ---------------------------------------------------------------
     train_df, test_df, combined_features, position_dummy_cols = combo.build_combined_feature_pool(group)
     log(f"Combined candidate pool before pruning: {len(combined_features)} numeric features "
@@ -138,7 +148,7 @@ def run_group(group):
 
     # ---------------------------------------------------------------
     # 4. Stage 1 (Length) -- Elastic-Net-penalized Poisson GLM instead of
-    #    plain squared-error Elastic Net. See combined_model_lib.py for
+    #    plain squared-error Elastic Net. See final_linear_model_lib.py for
     #    the full reasoning.
     # ---------------------------------------------------------------
     log("\n--- Stage 1 (Length) hyperparameter tuning: Elastic-Net-penalized Poisson GLM ---")
@@ -320,10 +330,10 @@ def run_group(group):
 
 def tune_stage2_with_poisson_stage1(X_base, length, value_dollars, years_signed, cv_folds, stage1_alpha, stage1_l1_ratio, log_transform, alpha_grid, l1_ratio_grid):
     """The same grid search as elastic_net_lib.tune_stage2, except Stage
-    1's fold-local refit uses the Poisson GLM (combined_model_lib) instead
+    1's fold-local refit uses the Poisson GLM (final_linear_model_lib) instead
     of scikit-learn's ElasticNet -- elastic_net_lib._fit_stage1_fold is
     hardcoded to ElasticNet, so this reimplements just the outer grid
-    search loop, calling combined_model_lib's Poisson fit/predict
+    search loop, calling final_linear_model_lib's Poisson fit/predict
     functions for the fold-local Stage 1 refit instead. The leakage rule
     is identical: Stage 1 is refit on each fold's training rows only, and
     its out-of-fold prediction is used for that fold's Stage 2 validation
@@ -333,7 +343,7 @@ def tune_stage2_with_poisson_stage1(X_base, length, value_dollars, years_signed,
     Length into its own Stage 2 prediction.
 
     Selection here is the plain CV-score minimum, NOT
-    combined_model_lib.select_one_se() -- that was tried and reverted.
+    final_linear_model_lib.select_one_se() -- that was tried and reverted.
     Pitchers' Stage 2 has extremely noisy CV (a standard error nearly as
     large as the scores being compared, from having only 2 folds), which
     made the one-SE rule's "within one SE" band so wide that it picked
@@ -341,7 +351,7 @@ def tune_stage2_with_poisson_stage1(X_base, length, value_dollars, years_signed,
     with only 3 surviving features that badly underfit the real holdout
     (pitchers' Value R^2 collapsed from 0.732 to 0.028), even though
     Stage 1's own use of the one-SE rule (still in place, see
-    combined_model_lib.tune_poisson_stage1) genuinely helped there. Per
+    final_linear_model_lib.tune_poisson_stage1) genuinely helped there. Per
     Jake's explicit choice: keep one-SE for Stage 1 only, where the
     original CV-to-holdout gap was actually diagnosed, and let Stage 2
     go back to picking its plain best score.
@@ -399,7 +409,7 @@ def tune_stage2_with_poisson_stage1(X_base, length, value_dollars, years_signed,
                 fold_mses.append(((val_dollars_actual.values - val_dollars_predicted) ** 2).mean())
                 pooled_actual.append(val_dollars_actual.values)
                 pooled_predicted.append(val_dollars_predicted)
-                # See combined_model_lib.select_one_se's docstring -- this
+                # See final_linear_model_lib.select_one_se's docstring -- this
                 # is what lets it avoid preferring a fully degenerate
                 # (constant-only-prediction) model just because it's the
                 # most heavily regularized within the one-SE band.

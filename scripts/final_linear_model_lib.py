@@ -60,7 +60,7 @@ import engineered_features_lib as eng
 # solver used here can both leave a coefficient at something like 1e-9
 # instead of an exact 0 purely from floating-point arithmetic, so a small
 # tolerance is used instead of checking for literal zero. Same value
-# build_combined_baseline.py uses for the same purpose.
+# build_final_linear_model.py uses for the same purpose.
 COEFFICIENT_KEEP_THRESHOLD = 1e-6
 
 
@@ -125,7 +125,7 @@ def fit_poisson_regularized(X_train, y_train, alpha, l1_ratio):
     # while 500 reliably converges. Each regularized GLM fit takes on the
     # order of 1-2 seconds (much slower than scikit-learn's compiled
     # coordinate descent), which is exactly why the Stage 2 tuning loop
-    # in build_combined_baseline.py hoists Stage 1's fold-local fit
+    # in build_final_linear_model.py hoists Stage 1's fold-local fit
     # OUTSIDE the (alpha, l1_ratio) grid search instead of repeating it
     # for every candidate -- see that file's comments.
     X_const = _add_constant_aligned(X_train)

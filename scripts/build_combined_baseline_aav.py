@@ -1,8 +1,8 @@
 """Driver script for an AAV-based variant of the "combined" model
-(scripts/build_combined_baseline.py) -- Jake's request to try predicting
+(scripts/build_final_linear_model.py) -- Jake's request to try predicting
 contract Value a different way.
 
-WHAT'S DIFFERENT FROM build_combined_baseline.py:
+WHAT'S DIFFERENT FROM build_final_linear_model.py:
 Stage 2 predicts AAV (Average Annual Value -- dollars PER YEAR, e.g. a
 "$20 million a year" deal) instead of predicting the contract's TOTAL
 dollar value directly. AAV is defined here as (real training Value) /
@@ -15,8 +15,8 @@ Length as one of Stage 2's own input features ("still use Length as a
 variable for AAV in Stage 2", per Jake's instruction), the raw-vs-
 log(dollars) transform comparison, the post-selection OLS refit, the
 minimum-salary floor, and the 2026 holdout evaluation -- is IDENTICAL in
-structure to build_combined_baseline.py. Nothing in elastic_net_lib.py
-or combined_model_lib.py or build_combined_baseline.py is modified by
+structure to build_final_linear_model.py. Nothing in elastic_net_lib.py
+or final_linear_model_lib.py or build_final_linear_model.py is modified by
 this script -- this is a fully separate, third driver, so the existing
 (currently best-performing) combined model is completely unaffected no
 matter what this experiment finds.
@@ -58,7 +58,7 @@ import statsmodels.api as sm
 from sklearn.linear_model import ElasticNet
 from sklearn.preprocessing import StandardScaler
 
-import combined_model_lib as combo
+import final_linear_model_lib as combo
 import elastic_net_lib as lib
 
 STAGE1_ALPHA_GRID = np.logspace(-3, 1, 15)
@@ -84,7 +84,7 @@ def clip_aav_to_minimum(predicted_aav, years_signed):
 
 
 def tune_stage2_aav_with_poisson_stage1(X_base, length, aav_dollars, years_signed, cv_folds, stage1_alpha, stage1_l1_ratio, log_transform, alpha_grid, l1_ratio_grid):
-    """The AAV-target version of build_combined_baseline.py's
+    """The AAV-target version of build_final_linear_model.py's
     tune_stage2_with_poisson_stage1 -- identical grid-search structure
     (same leakage-safe fold-local Stage 1 Poisson refit, same hoisting of
     that refit outside the (alpha, l1_ratio) loop for speed, same plain
@@ -134,7 +134,7 @@ def tune_stage2_aav_with_poisson_stage1(X_base, length, aav_dollars, years_signe
                 fold_mses.append(((val_aav_actual.values - val_aav_predicted) ** 2).mean())
                 pooled_actual.append(val_aav_actual.values)
                 pooled_predicted.append(val_aav_predicted)
-                # See combined_model_lib.select_one_se's docstring -- this
+                # See final_linear_model_lib.select_one_se's docstring -- this
                 # is what lets it avoid preferring a fully degenerate
                 # (constant-only-prediction) model just because it's the
                 # most heavily regularized within the one-SE band. Not
@@ -213,7 +213,7 @@ def run_group(group):
     os.makedirs(out_dir, exist_ok=True)
 
     # ---------------------------------------------------------------
-    # 1. Data assembly -- identical to build_combined_baseline.py: the
+    # 1. Data assembly -- identical to build_final_linear_model.py: the
     #    combined candidate pool (original + engineered features).
     # ---------------------------------------------------------------
     train_df, test_df, combined_features, position_dummy_cols = combo.build_combined_feature_pool(group)
@@ -253,7 +253,7 @@ def run_group(group):
         f"training AAV range ${aav_train.min():,.0f} to ${aav_train.max():,.0f}")
 
     # ---------------------------------------------------------------
-    # 2. Feature pruning -- identical to build_combined_baseline.py
+    # 2. Feature pruning -- identical to build_final_linear_model.py
     #    (still tiebreaks cluster representatives against real total
     #    Value, not AAV -- this step is shared groundwork that happens
     #    before Stage 2's target is even decided, so it's left exactly
@@ -290,7 +290,7 @@ def run_group(group):
     # ---------------------------------------------------------------
     # 4. Stage 1 (Length) -- completely unaffected by this experiment.
     #    Exactly the same Elastic-Net-penalized Poisson GLM as
-    #    build_combined_baseline.py, trained against real Length.
+    #    build_final_linear_model.py, trained against real Length.
     # ---------------------------------------------------------------
     log("\n--- Stage 1 (Length) hyperparameter tuning: Elastic-Net-penalized Poisson GLM ---")
     stage1_best = combo.tune_poisson_stage1(X_base_train, length_train, cv_folds, STAGE1_ALPHA_GRID, STAGE1_L1_RATIO_GRID)
@@ -427,7 +427,7 @@ def run_group(group):
     #    AAV on its own?), AND total Value (the real headline number --
     #    predicted AAV x predicted Length, compared against actual total
     #    Value -- the number that's actually comparable to
-    #    build_combined_baseline.py's own Value R2).
+    #    build_final_linear_model.py's own Value R2).
     # ---------------------------------------------------------------
     log(f"\n--- Evaluation on the 2026 holdout ({len(test_df)} contracts, never touched until now) ---")
     length_metrics = lib.evaluate_predictions(length_test, predicted_length_test)
@@ -461,7 +461,7 @@ def run_group(group):
     )
 
     # Real contracts are always signed for a whole number of years -- see
-    # build_combined_baseline.py's identical comment for why rounding
+    # build_final_linear_model.py's identical comment for why rounding
     # happens only here, in the saved file, after every metric above was
     # already computed on the true continuous prediction.
     predictions_df = pd.DataFrame({

@@ -1,34 +1,34 @@
-"""Builds a single, human-readable file comparing the combined model's
-predicted 2026 free agent contracts against what those players actually
-signed for -- Jake wants this to eyeball the model's real, individual
-predictions himself, not just the summary RMSE/MAE/R2 numbers already
-printed elsewhere.
+"""Builds a single, human-readable file comparing the final linear
+model's predicted 2026 free agent contracts against what those players
+actually signed for -- Jake wants this to eyeball the model's real,
+individual predictions himself, not just the summary RMSE/MAE/R2 numbers
+already printed elsewhere.
 
-Reads the combined model's own saved holdout predictions (one file per
-group, already written by scripts/build_combined_baseline.py) rather
-than recomputing anything -- this script only reformats/combines what
-that model already produced for the 2026 holdout, the true test set it
-was never allowed to see during training or tuning.
+Reads the final linear model's own saved holdout predictions (one file
+per group, already written by scripts/build_final_linear_model.py)
+rather than recomputing anything -- this script only reformats/combines
+what that model already produced for the 2026 holdout, the true test set
+it was never allowed to see during training or tuning.
 
 Predicted Length is rounded to the nearest whole year here (a real
 contract is always signed for a whole number of years -- 1, 2, 3, and so
 on, never "3.4 years") -- per Jake's instruction, this same rounding was
 also added directly into all 3 build scripts (build_elastic_net_baseline.py,
-build_engineered_features_baseline.py, build_combined_baseline.py) so
+build_engineered_features_baseline.py, build_final_linear_model.py) so
 every FUTURE run already saves whole-number Length predictions on its
 own. This script rounds again here too, since the copy of
 holdout_predictions.csv already on disk (from before that change) still
 has the old, unrounded continuous values -- so this still works correctly
-without needing to re-run the ~20-25 minute combined model pipeline just
-for this comparison file.
+without needing to re-run the ~20-25 minute final linear model pipeline
+just for this comparison file.
 """
 
 import pandas as pd
 import numpy as np
 
-HITTERS_PATH = "Model Output/combined_baseline/hitters/holdout_predictions.csv"
-PITCHERS_PATH = "Model Output/combined_baseline/pitchers/holdout_predictions.csv"
-OUTPUT_PATH = "Model Output/combined_baseline/2026_predictions_vs_actual.csv"
+HITTERS_PATH = "Model Output/final_linear_model/hitters/holdout_predictions.csv"
+PITCHERS_PATH = "Model Output/final_linear_model/pitchers/holdout_predictions.csv"
+OUTPUT_PATH = "Model Output/final_linear_model/2026_predictions_vs_actual.csv"
 
 
 def load_group(path, group_label):
